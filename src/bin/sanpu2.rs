@@ -21,32 +21,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     chart.configure_mesh().draw()?;
 
     // 3. 散布図（PointSeries）の描画
-    chart.draw_series(
-        time.iter().zip(k_1.iter()).map(|(t, k1)| Circle::new((*t, *k1), 3, BLUE.filled()))
-    )?
-    .label("K_1")
-    .legend(|(x, y)| Circle::new((x, y), 3, BLUE.filled()));
-    chart.draw_series(
-        time.iter().zip(k_2.iter()).map(|(t, k2)| Circle::new((*t, *k2), 3, YELLOW.filled()))
-    )?
-    .label("K_2")
-    .legend(|(x, y)| Circle::new((x, y), 3, YELLOW.filled()));
-    chart.draw_series(
-        time.iter().zip(k.iter()).map(|(t, k_add)| Circle::new((*t, *k_add), 3, ORANGE.filled()))
-    )?
-    .label("K")
-    .legend(|(x, y)| Circle::new((x, y), 3, ORANGE.filled()));
-    chart.draw_series(
-        time.iter().zip(u.iter()).map(|(t, u_add)| Circle::new((*t, *u_add), 3, GREEN.filled()))
-    )?
-    .label("U")
-    .legend(|(x, y)| Circle::new((x, y), 3, GREEN.filled()));
-    chart.draw_series(
-        time.iter().zip(ku.iter()).map(|(t, ku_add)| Circle::new((*t, *ku_add), 3, RED.filled()))
-    )?
-    .label("K+U")
-    .legend(|(x, y)| Circle::new((x, y), 3, RED.filled()));
+// 3. 散布図（PointSeries）の描画
+    let series_data = vec![
+        (&k_1, "K_1", BLUE),
+        (&k_2, "K_2", YELLOW),
+        (&k, "K", ORANGE),
+        (&u, "U", GREEN),
+        (&ku, "K+U", RED),
+    ];
 
+    for (data, label, color) in series_data {
+        let color_copy = color.clone();
+        chart.draw_series(
+            time.iter().zip(data.iter()).map(|(t, val)| Circle::new((*t, *val), 3, color.filled()))
+        )?
+        .label(label)
+        .legend(move |(x, y)| Circle::new((x, y), 3, color_copy.filled()));
+    }
     // 4. 凡例の描画
     chart.configure_series_labels()
         .background_style(&WHITE.mix(0.8))
@@ -70,7 +61,7 @@ fn read_csv(file_path1:String)-> Result<(Vec<f32>,Vec<f32>,Vec<f32>,Vec<f32>,Vec
     let mut records1 = reader1.records();
 
     let m1 = 0.243; //台車の質量
-    let m2 = 0.49; //おもりの質量
+    let m2 = 0.049; //おもりの質量
     let h0 = 0.7; //最初の高さ
     let g = 9.8; //重力加速度
 
@@ -90,8 +81,8 @@ fn read_csv(file_path1:String)-> Result<(Vec<f32>,Vec<f32>,Vec<f32>,Vec<f32>,Vec
         let mut_position:f32 = h0-position;
         // Velocity.csv は単一列のため 0 列目を使用
         let speed: f32 = record.get(2).ok_or("Missing y value")?.parse()?;
-        let k1: f32 = m1*speed.powi(2)*0.5;
-        let k2: f32 = m1*speed.powi(2)*0.5;
+        let k1: f32 = m1*speed*speed*0.5;
+        let k2: f32 = m1*speed*speed*0.5;
         let k_add: f32 = k1+k2;
         let u_add:f32 = mut_position*m2*g;
         let ku_add:f32 =k_add + u_add;
