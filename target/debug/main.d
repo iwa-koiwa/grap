@@ -1,1 +1,1 @@
-/home/iwa/program/rust/projects/grap/target/debug/main: /home/iwa/program/rust/projects/grap/src/bin/main.rs
+/home/iwa/program/rust/grap/target/debug/main: /home/iwa/program/rust/grap/src/bin/main.rs

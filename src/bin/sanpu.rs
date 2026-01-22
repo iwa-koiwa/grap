@@ -1,7 +1,10 @@
 use plotters::prelude::*;
-
+use csv::ReaderBuilder;
+use std::error::Error;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let data = read_csv("csvs/time.csv".to_string(),"csvs/acceleration.csv".to_string())?;
+    
     // 1. 描画先の準備
     let root = BitMapBackend::new("plotters-doc-data/scatter.png", (640, 480)).into_drawing_area();
     root.fill(&WHITE)?;
@@ -13,15 +16,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .x_label_area_size(30)
         .y_label_area_size(30)
         // 座標系の範囲を定義
-        .build_cartesian_2d(0f32..10f32, 0f32..10f32)?;
+        .build_cartesian_2d(0f32..2f32, 0f32..2f32)?;
 
     chart.configure_mesh().draw()?;
 
     // 3. 散布図（PointSeries）の描画
-    let data = vec![(1.0, 2.0), (3.0, 4.0), (5.0, 8.0), (7.0, 6.0), (9.0, 3.0)];
-
     chart.draw_series(
-        data.iter().map(|(x, y)| Circle::new((*x, *y), 5, BLUE.filled()))
+        data.iter().map(|(x, y)| Circle::new((*x, *y), 2, BLUE.filled()))
     )?
     .label("Data Points")
     .legend(|(x, y)| Circle::new((x, y), 5, BLUE.filled()));
@@ -34,4 +35,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     root.present()?;
     Ok(())
+}
+
+fn read_csv(file_path1:String,file_path2:String)-> Result<Vec<(f32, f32)>, Box<dyn Error>>{
+    let mut reader1 = ReaderBuilder::new().from_path(file_path1)?;
+    let mut reader2 = ReaderBuilder::new().from_path(file_path2)?;
+    let mut data = Vec::new();
+
+    let mut records1 = reader1.records();
+    let mut records2 = reader2.records();
+
+    loop {
+        let recordx = match records1.next() {
+            Some(r) => r?,
+            None => break,
+        };
+        let recordy = match records2.next() {
+            Some(r) => r?,
+            None => break,
+        };
+        // Assume each record has at least two fields that can be parsed as f32
+        let x: f32 = recordx.get(0).ok_or("Missing x value")?.parse()?;
+        // Velocity.csv は単一列のため 0 列目を使用
+        let y: f32 = recordy.get(0).ok_or("Missing y value")?.parse()?;
+        data.push((x, y));
+    }
+    Ok(data)
 }

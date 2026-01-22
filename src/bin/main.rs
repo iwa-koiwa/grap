@@ -64,7 +64,6 @@ fn read_csv(file_path:String)-> Result<(), Box<dyn Error>>  {
     for result in reader.records() {
         let record = result?;
         println!("{:?}", record);
-        println!("{}",record[2]);
     }
     Ok(())
 }
