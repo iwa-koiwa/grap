@@ -86,7 +86,7 @@ fn read_csv(file_path1:String)-> Result<(Vec<f32>,Vec<f32>,Vec<f32>,Vec<f32>,Vec
         // Velocity.csv は単一列のため 0 列目を使用
         let speed: f32 = record.get(2).ok_or("Missing y value")?.parse()?;
         let k1: f32 = m1*speed*speed*0.5;
-        let k2: f32 = m1*speed*speed*0.5;
+        let k2: f32 = m2*speed*speed*0.5;
         let k_add: f32 = k1+k2;
         let u_add:f32 = mut_position*m2*g;
         let ku_add:f32 =k_add + u_add;
