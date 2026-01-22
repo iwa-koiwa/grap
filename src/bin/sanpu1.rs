@@ -11,20 +11,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // 2. チャートの構築
     let mut chart = ChartBuilder::on(&root)
-        .caption("Scatter Plot Example", ("sans-serif", 40).into_font())
+        .caption("加速度", ("sans-serif", 40).into_font())
         .margin(5)
-        .x_label_area_size(30)
-        .y_label_area_size(30)
-        // 座標系の範囲を定義
+        .x_label_area_size(60)
+        .y_label_area_size(80)
         .build_cartesian_2d(0f32..2f32, 0f32..2f32)?;
 
-    chart.configure_mesh().draw()?;
+    chart.configure_mesh()
+        .x_desc("時間 (s)")
+        .y_desc("加速度 (m/s^2)")
+        .axis_desc_style(("sans-serif", 25).into_font())
+        .draw()?;
+        // 座標系の範囲を定義
 
     // 3. 散布図（PointSeries）の描画
     chart.draw_series(
         data.iter().map(|(x, y)| Circle::new((*x, *y), 2, BLUE.filled()))
     )?
-    .label("Data Points")
+    .label("a(m/s^2)")
     .legend(|(x, y)| Circle::new((x, y), 5, BLUE.filled()));
 
     // 4. 凡例の描画

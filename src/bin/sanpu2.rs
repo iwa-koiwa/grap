@@ -1,26 +1,29 @@
 use plotters::{prelude::*, style::full_palette::ORANGE};
-use csv::{Position, ReaderBuilder};
+use csv::{ReaderBuilder};
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (time,k_1,k_2,k,u,ku) = read_csv("csvs/data.csv".to_string())?;
     
     // 1. 描画先の準備
-    let root = BitMapBackend::new("plotters-doc-data/scatter2.png", (640, 480)).into_drawing_area();
+    let root = BitMapBackend::new("plotters-doc-data/scatter2.png", (840, 680)).into_drawing_area();
     root.fill(&WHITE)?;
 
     // 2. チャートの構築
     let mut chart = ChartBuilder::on(&root)
-        .caption("Scatter Plot Example", ("sans-serif", 40).into_font())
+        .caption("力学的エネルギー", ("sans-serif", 40).into_font())
         .margin(5)
-        .x_label_area_size(30)
-        .y_label_area_size(30)
+        .x_label_area_size(60)
+        .y_label_area_size(80)
         // 座標系の範囲を定義
-        .build_cartesian_2d(0f32..2f32, 0f32..2f32)?;
+        .build_cartesian_2d(0f32..1.4f32, 0f32..0.6f32)?;
 
-    chart.configure_mesh().draw()?;
+    chart.configure_mesh()
+        .x_desc("時間 (s)")
+        .y_desc("エネルギー (J)")
+        .axis_desc_style(("sans-serif", 25).into_font())
+        .draw()?;
 
-    // 3. 散布図（PointSeries）の描画
 // 3. 散布図（PointSeries）の描画
     let series_data = vec![
         (&k_1, "K_1", BLUE),
@@ -37,6 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?
         .label(label)
         .legend(move |(x, y)| Circle::new((x, y), 3, color_copy.filled()));
+    
     }
     // 4. 凡例の描画
     chart.configure_series_labels()
