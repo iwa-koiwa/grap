@@ -1,1 +1,0 @@
-&mut SeriesLabelStyle<'_, '_, plotters::prelude::BitMapBackend<'_>, Cartesian2d<RangedCoordf32, RangedCoordf32>>
