@@ -1,5 +1,7 @@
-error: failed to parse manifest at `C:\Users\tomip\program\RUST\grap\Cargo.toml`
-
-Caused by:
-  no targets specified in the manifest
-  either src/lib.rs, src/main.rs, a [lib] section, or [[bin]] section must be present
+    Updating crates.io index
+error: failed to select a version for the requirement `eframe = "^0.0.0"`
+candidate versions found which didn't match: 0.33.3, 0.33.2, 0.33.0, ...
+location searched: crates.io index
+required by package `newgrap v0.1.0 (C:\Users\tomip\program\RUST\newgrap)`
+if you are looking for the prerelease package it needs to be specified explicitly
+    eframe = { version = "0.26.0-alpha.2" }

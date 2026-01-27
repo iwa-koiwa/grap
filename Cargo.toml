@@ -1,9 +1,9 @@
 [package]
-name = "grap"
+name = "newgrap"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 plotters = "0.3.7"
-proconio = "0.5.0"
+eframe = "0.0.0"
 csv = "1.1.6"
